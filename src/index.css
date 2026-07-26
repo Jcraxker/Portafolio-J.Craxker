@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-aqua: #00d4ff;
+  --color-aqua-light: #7de6fd;
+  --color-aqua-dark: #0099cc;
+  --color-cyan-glow: #00ffff;
+  --color-navy: #0a1628;
+  --color-navy-light: #0f2340;
+  --color-navy-dark: #050d18;
+  --color-deep-blue: #1a365d;
+  --color-surface: rgba(10, 22, 40, 0.8);
+  --font-family-heading: 'Outfit', sans-serif;
+  --font-family-body: 'Space Grotesk', sans-serif;
+  --font-family-mono: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: #050d18;
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(0, 212, 255, 0.3);
+    color: #ffffff;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #050d18; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #00d4ff, #0099cc); border-radius: 3px; }
+}
+
+@layer utilities {
+  .gradient-text {
+    background: linear-gradient(135deg, #00d4ff 0%, #00ffff 50%, #7de6fd 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 4s ease infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
