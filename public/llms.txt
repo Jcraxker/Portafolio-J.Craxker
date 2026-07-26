@@ -1,0 +1,29 @@
+# Jack Fallas - Full Stack Developer Portfolio
+
+> Full Stack Developer portfolio showcasing microservices architecture, React, Node.js, PostgreSQL, and Docker projects.
+
+## About
+
+Jack Fallas is a Full Stack Developer and student at Fundación Kinal studying Software Development. Based in Guatemala.
+
+- [Portfolio Website](https://jackfallas.dev)
+- [GitHub Profile](https://github.com/Jcraxker)
+- [Email Jack](mailto:jackfallasoficial@gmail.com)
+
+## Sections
+
+- [Home](https://jackfallas.dev#home): Hero with introduction and available for work status
+- [Terminal](https://jackfallas.dev#terminal): Interactive shell with portfolio commands
+- [Projects](https://jackfallas.dev#projects-section): Featured projects including NovaPay, GESAP, Bite-GO, and more
+- [Skills](https://jackfallas.dev#skills-section): Frontend, Backend, Database, and DevOps competencies
+- [Experience](https://jackfallas.dev#experience-section): Education and professional experience timeline
+- [Contact](https://jackfallas.dev#contact-section): Email and GitHub links
+
+## Tech Stack
+
+This portfolio is built with React, Tailwind CSS, and Framer Motion.
+
+## Contact
+
+- [Email Jack Fallas](mailto:jackfallasoficial@gmail.com)
+- [GitHub - Jcraxker](https://github.com/Jcraxker)
