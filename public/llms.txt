@@ -6,18 +6,18 @@
 
 Jack Fallas is a Full Stack Developer and student at Fundación Kinal studying Software Development. Based in Guatemala.
 
-- [Portfolio Website](https://jackfallas.dev)
+- [Portfolio Website](https://portfolio-jack-two.vercel.app)
 - [GitHub Profile](https://github.com/Jcraxker)
-- [Email Jack](mailto:jackfallasoficial@gmail.com)
+- [Email Jack](mailto:jack.a.fallas@gmail.com)
 
 ## Sections
 
-- [Home](https://jackfallas.dev#home): Hero with introduction and available for work status
-- [Terminal](https://jackfallas.dev#terminal): Interactive shell with portfolio commands
-- [Projects](https://jackfallas.dev#projects-section): Featured projects including NovaPay, GESAP, Bite-GO, and more
-- [Skills](https://jackfallas.dev#skills-section): Frontend, Backend, Database, and DevOps competencies
-- [Experience](https://jackfallas.dev#experience-section): Education and professional experience timeline
-- [Contact](https://jackfallas.dev#contact-section): Email and GitHub links
+- [Home](https://portfolio-jack-two.vercel.app#home): Hero with introduction and available for work status
+- [Terminal](https://portfolio-jack-two.vercel.app#terminal): Interactive shell with portfolio commands
+- [Projects](https://portfolio-jack-two.vercel.app#projects-section): Featured projects: Puente Monitoring Dashboard, Ascra, KINAL-GESAP, FEDEFUT data migration
+- [Skills](https://portfolio-jack-two.vercel.app#skills-section): Frontend, Backend, Database, and DevOps competencies
+- [Experience](https://portfolio-jack-two.vercel.app#experience-section): Education and professional experience timeline
+- [Contact](https://portfolio-jack-two.vercel.app#contact-section): Email and GitHub links
 
 ## Tech Stack
 
@@ -25,5 +25,5 @@ This portfolio is built with React, Tailwind CSS, and Framer Motion.
 
 ## Contact
 
-- [Email Jack Fallas](mailto:jackfallasoficial@gmail.com)
+- [Email Jack Fallas](mailto:jack.a.fallas@gmail.com)
 - [GitHub - Jcraxker](https://github.com/Jcraxker)
