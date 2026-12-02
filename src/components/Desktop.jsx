@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Terminal, FolderOpen, Code2, Briefcase, Mail,
   Maximize2, Minimize2, Wifi, Battery, Volume2,
   Calendar, MapPin, Server, Layers,
-  Bot, Lock, Download, ShieldCheck
+  Bot, Lock, Download, ShieldCheck, X
 } from 'lucide-react'
 
 const Github = ({ size = 24, className = '' }) => (
@@ -123,16 +124,80 @@ const TerminalWindow = () => {
 /* ─── PROJECT CARD ─── */
 const ProjectCard = ({ p, i }) => {
   const ref = useReveal()
+  const imgs = p.images || []
+  const [idx, setIdx] = useState(0)
+  const [zoom, setZoom] = useState(false)
+  const img = imgs[idx] || imgs[0]
+
+  useEffect(() => {
+    if (!zoom) return
+    const onKey = (e) => { if (e.key === 'Escape') setZoom(false) }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [zoom])
+
   return (
-    <article ref={ref} className={`reveal card-hover group relative bg-[#0d1117]/90 border border-white/[0.04] rounded-2xl overflow-hidden min-w-0`} style={{ transitionDelay: `${i * 0.08}s` }}>
+    <article ref={ref} className={`reveal card-hover group relative flex flex-col bg-[#0d1117]/90 border border-white/[0.04] rounded-2xl overflow-hidden min-w-0`} style={{ transitionDelay: `${i * 0.08}s` }}>
       <div className="absolute inset-0 bg-gradient-to-br from-[#00d4ff]/[0.03] via-transparent to-[#00ffff]/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      <div className="relative p-7">
+      {img && (
+        <div className="relative border-b border-white/[0.04] bg-[#050d18]">
+          <div className="relative overflow-hidden">
+            <button type="button" onClick={() => setZoom(true)} aria-label={`Ampliar captura: ${img.caption}`} className="block w-full cursor-zoom-in clickable">
+              <img
+                src={img.src}
+                alt={img.alt}
+                width={1600}
+                height={900}
+                loading="lazy"
+                decoding="async"
+                className="w-full aspect-[16/9] object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]"
+              />
+            </button>
+            <span className="pointer-events-none absolute top-3 right-3 flex items-center justify-center w-7 h-7 rounded-lg bg-black/60 border border-white/10 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true">
+              <Maximize2 size={13} />
+            </span>
+          </div>
+          <div className="relative flex items-center justify-between gap-3 px-4 py-2.5 bg-[#0a0e14]">
+            <span className="text-[10px] font-mono text-white/50 truncate">{img.caption}</span>
+            {imgs.length > 1 && (
+              <div className="flex gap-1.5 shrink-0">
+                {imgs.map((im, j) => (
+                  <button
+                    key={im.src}
+                    onClick={() => setIdx(j)}
+                    aria-label={`Ver captura: ${im.caption}`}
+                    aria-pressed={j === idx}
+                    className={`w-9 h-6 rounded overflow-hidden border transition-all clickable ${j === idx ? 'border-[#00d4ff] opacity-100' : 'border-white/15 opacity-50 hover:opacity-100'}`}
+                  >
+                    <img src={im.src} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {zoom && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-10" onClick={() => setZoom(false)} role="dialog" aria-modal="true" aria-label={`Captura ampliada: ${img.caption}`}>
+          <button onClick={() => setZoom(false)} aria-label="Cerrar captura" className="absolute top-4 right-4 z-10 w-10 h-10 rounded-xl bg-white/10 border border-white/15 text-white/80 hover:bg-white/20 hover:text-white flex items-center justify-center transition-colors clickable">
+            <X size={18} />
+          </button>
+          <figure className="max-w-6xl w-full" onClick={(e) => e.stopPropagation()}>
+            <img src={img.src} alt={img.alt} className="w-full max-h-[80vh] object-contain rounded-lg border border-white/10 shadow-2xl shadow-black/60" />
+            <figcaption className="text-center text-[11px] font-mono text-white/60 mt-3">{img.caption}</figcaption>
+          </figure>
+        </div>,
+        document.body
+      )}
+      <div className="relative p-7 flex flex-col flex-1">
         <div className="flex items-start justify-between mb-3 gap-2">
           <div className="min-w-0">
             <h3 className="text-lg font-bold text-white group-hover:text-[#00d4ff] transition-colors font-[Outfit]">{p.title}</h3>
             <p className="text-[#00d4ff]/70 text-xs font-mono mt-0.5">{p.subtitle}</p>
           </div>
-          <span className="text-[10px] font-mono text-white/50 bg-white/[0.03] px-2 py-1 rounded-md border border-white/[0.04]">{p.date}</span>
+          <span className="text-[10px] font-mono text-white/50 bg-white/[0.03] px-2 py-1 rounded-md border border-white/[0.04] shrink-0 whitespace-nowrap">{p.date}</span>
         </div>
         <p className="text-[#9ca3af] text-sm leading-relaxed mb-4">{p.description}</p>
         <div className="flex flex-wrap gap-1.5 mb-4">
@@ -141,7 +206,7 @@ const ProjectCard = ({ p, i }) => {
           ))}
           {p.tech.length > 5 && <span className="text-[10px] font-mono text-white/50">+{p.tech.length - 5}</span>}
         </div>
-        <div className="flex items-center justify-between pt-3 border-t border-white/[0.04]">
+        <div className="flex items-center justify-between pt-3 mt-auto border-t border-white/[0.04]">
           <span className={`text-[10px] font-mono px-2.5 py-1 rounded-full ${['En producción', 'Completado'].includes(p.status) ? 'text-emerald-400 bg-emerald-400/10' : 'text-amber-400 bg-amber-400/10'}`}>● {p.status}</span>
           {p.github ? (
             <a href={p.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-white/60 hover:text-[#00d4ff] transition-colors clickable" aria-label={`${p.linkLabel || 'Código'} de ${p.title}`}>
@@ -410,6 +475,7 @@ const Desktop = () => {
                   <button type="submit" className="w-full py-3.5 bg-gradient-to-r from-[#00d4ff] to-[#00ffff] text-[#050d18] font-bold rounded-xl text-sm font-[Outfit] hover:shadow-lg hover:shadow-[#00d4ff]/20 transition-all clickable active:scale-[0.98]">
                     Enviar Mensaje
                   </button>
+                  <p className="text-[10px] font-mono text-white/50 text-center">Se abrirá tu cliente de correo con el mensaje listo para enviar.</p>
                 </form>
               </div>
             </div>

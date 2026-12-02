@@ -5,6 +5,11 @@ export const projects = [
     subtitle: 'Fundación Puente (Contexto) · Prácticas profesionales',
     description: 'Dashboard web que reemplazó el reporte manual en Excel con macros (17–45 min por reporte) del Área de Monitoreo y Evaluación. Sincroniza actividades desde KoBoToolbox y está en producción para el equipo de la ONG.',
     tech: ['Node.js', 'Express', 'PostgreSQL', 'React', 'Tailwind CSS', 'JWT', 'Vercel', 'Neon'],
+    images: [
+      { src: '/projects/puente-actividades.webp', alt: 'Tabla de actividades de campo del dashboard de Fundación Puente, con nombres y comunidades ficticias', caption: 'Actividades · demo' },
+      { src: '/projects/puente-indicadores.webp', alt: 'Indicadores del dashboard: familias visitadas, caracterizadas e inscritas por departamento', caption: 'Indicadores · demo' },
+      { src: '/projects/puente-viaticos.webp', alt: 'Cálculo de viáticos por corte 16–15 con detalle por colaborador y exportación a PDF', caption: 'Viáticos por corte · demo' }
+    ],
     features: [
       'Sincronización incremental con KoBoToolbox (4,300+ actividades)',
       'Roles monitor, gestor y técnico validados en el servidor',
@@ -22,6 +27,9 @@ export const projects = [
     subtitle: 'App Android de entrenamiento y nutrición',
     description: 'App Flutter local-first para registrar entrenamiento y nutrición, en prueba cerrada. Más de 450 pruebas automatizadas, 20 versiones de esquema migradas, servicio nativo en Kotlin y actualizaciones verificadas con SHA-256.',
     tech: ['Flutter', 'Dart', 'Riverpod', 'Drift (SQLite)', 'Kotlin', 'Cloudflare Workers'],
+    images: [
+      { src: '/projects/ascra-pantallas.webp', alt: 'Cuatro pantallas de Ascra: cronómetro de caminata, sugerencias de la IA, variantes de ejercicio y aproximaciones de peso', caption: 'Cronómetro, sugerencias, variantes y aproximaciones' }
+    ],
     features: [
       'Más de 450 pruebas automatizadas',
       'Servidor de IA en Cloudflare Workers con cuota y consentimiento',
@@ -39,12 +47,18 @@ export const projects = [
     subtitle: 'Sistema de enfermería escolar · Instituto Kinal',
     description: 'Evolución de GESAP tras meses de desarrollo. Una API NestJS y 3 aplicaciones React por rol (administración, enfermería, alumnos), presentado en Expo Kinal 2026 y en gestión para uso institucional.',
     tech: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'React', 'Tailwind', 'Socket.io', 'Docker'],
+    images: [
+      { src: '/projects/kinal-dashboard.webp', alt: 'Panel de administración de KINAL-GESAP con visitas del día, alertas y motivos frecuentes, usando estudiantes de prueba', caption: 'Panel de administración · datos de prueba' },
+      { src: '/projects/kinal-visitas.webp', alt: 'Historial de visitas de enfermería con estudiantes, motivos, temperatura y tratamiento', caption: 'Historial de visitas' },
+      { src: '/projects/kinal-enf-visitas.webp', alt: 'Portal de enfermería de KINAL-GESAP con el historial de visitas registradas', caption: 'Portal de enfermería' },
+      { src: '/projects/kinal-sesiones.webp', alt: 'Control de sesiones activas de KINAL-GESAP con usuario, rol, dispositivo y último acceso', caption: 'Control de sesiones' }
+    ],
     features: [
       '4 roles con permisos declarativos',
       'Auditoría automática y control de sesiones',
       'Alertas en tiempo real y Swagger'
     ],
-    github: 'https://github.com/Jcraxker/KINAL-GESAP',
+    github: null,
     date: 'Feb–Jul 2026',
     role: 'Full Stack Developer',
     status: 'Piloto'
@@ -55,6 +69,9 @@ export const projects = [
     subtitle: 'Consultoría · Migración de datos y auditoría',
     description: 'Migración de más de 4,700 registros históricos de Excel a PostgreSQL (en producción), corrección de un mapeo que afectaba a 6,714 registros y auditoría de seguridad con 23 vulnerabilidades documentadas.',
     tech: ['PostgreSQL', 'Python', 'PHP', 'Docker'],
+    images: [
+      { src: '/projects/fedefut-migracion.webp', alt: 'Diagrama antes y después de la migración: Excel desordenado a tablas PostgreSQL normalizadas, con datos de ejemplo', caption: 'Antes y después · datos de ejemplo' }
+    ],
     features: [
       'Normalización de fechas, estados y catálogos',
       '23 vulnerabilidades, 15 malas prácticas y 8 problemas de integridad'
@@ -70,8 +87,15 @@ export const projects = [
     subtitle: 'Google ADK + Gemini · Gobernanza',
     description: 'Coordinador y 3 subagentes (validación, riesgo y redacción) con reglas deterministas: los agentes proponen, las reglas y una persona deciden. Guardrails por callbacks, confirmación humana y auditoría de cada decisión.',
     tech: ['Python', 'Google ADK', 'Gemini'],
-    features: [],
-    github: null,
+    images: [
+      { src: '/projects/adk-revision.webp', alt: 'Dev UI de Google ADK con la traza del coordinador, el validador y el analista de riesgo, y la decisión final de una solicitud ficticia', caption: 'Traza de agentes y decisión · datos ficticios' }
+    ],
+    features: [
+      'Reglas deterministas: los agentes proponen, las reglas deciden',
+      'Guardrails por callbacks y confirmación humana para montos altos',
+      'Auditoría de cada decisión y evaluación con casos de prueba'
+    ],
+    github: 'https://github.com/Jcraxker/revisor-viaticos-adk',
     date: 'Dic 2026',
     role: 'Proyecto propio',
     status: 'En desarrollo'

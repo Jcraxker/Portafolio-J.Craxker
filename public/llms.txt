@@ -4,7 +4,7 @@
 
 ## About
 
-Jack Fallas is a Full Stack Developer and student at Fundación Kinal studying Software Development. Based in Guatemala.
+Jack Fallas is a Full Stack Developer and Perito y Técnico en Informática (Kinal, 2026), certified in cybersecurity. Based in Guatemala.
 
 - [Portfolio Website](https://portfolio-jack-two.vercel.app)
 - [GitHub Profile](https://github.com/Jcraxker)
@@ -14,7 +14,7 @@ Jack Fallas is a Full Stack Developer and student at Fundación Kinal studying S
 
 - [Home](https://portfolio-jack-two.vercel.app#home): Hero with introduction and available for work status
 - [Terminal](https://portfolio-jack-two.vercel.app#terminal): Interactive shell with portfolio commands
-- [Projects](https://portfolio-jack-two.vercel.app#projects-section): Featured projects: Puente Monitoring Dashboard, Ascra, KINAL-GESAP, FEDEFUT data migration
+- [Projects](https://portfolio-jack-two.vercel.app#projects-section): Featured projects: Puente Monitoring Dashboard, Ascra, KINAL-GESAP, FEDEFUT data migration, and a multi-agent expense reviewer built with Google ADK and Gemini
 - [Skills](https://portfolio-jack-two.vercel.app#skills-section): Frontend, Backend, Database, and DevOps competencies
 - [Experience](https://portfolio-jack-two.vercel.app#experience-section): Education and professional experience timeline
 - [Contact](https://portfolio-jack-two.vercel.app#contact-section): Email and GitHub links
