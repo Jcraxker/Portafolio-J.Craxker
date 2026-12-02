@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   Terminal, FolderOpen, Code2, Briefcase, Mail,
   Maximize2, Minimize2, Wifi, Battery, Volume2,
-  Calendar, MapPin, Database, Cloud, Server, Layers,
-  Bot
+  Calendar, MapPin, Server, Layers,
+  Bot, Lock, Download, ShieldCheck
 } from 'lucide-react'
 
 const Github = ({ size = 24, className = '' }) => (
@@ -40,7 +40,8 @@ const TerminalWindow = () => {
   const [maximized, setMaximized] = useState(false)
   const endRef = useRef(null)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [history])
+  // desplaza solo el contenido de la terminal; scrollIntoView movía toda la página al cargar
+  useEffect(() => { const el = endRef.current; if (el) el.scrollTop = el.scrollHeight }, [history])
 
   const run = useCallback((cmd) => {
     const t = cmd.trim().toLowerCase()
@@ -58,10 +59,7 @@ const TerminalWindow = () => {
       h.push({ type: 'out', text: 'jack@portfolio ~ $ cat skills.json' }, { type: 'out', text: '' })
       Object.entries(skills).forEach(([cat, items]) => {
         h.push({ type: 'hl', text: `  [${cat.toUpperCase()}]` })
-        items.forEach(s => {
-          const b = '█'.repeat(Math.floor(s.level / 5)) + '░'.repeat(20 - Math.floor(s.level / 5))
-          h.push({ type: 'out', text: `    ${s.name.padEnd(15)} ${b} ${s.level}%` })
-        })
+        h.push({ type: 'out', text: `    ${items.join(' · ')}` })
         h.push({ type: 'out', text: '' })
       })
     } else if (t === 'experience') {
@@ -74,10 +72,10 @@ const TerminalWindow = () => {
       })
     } else if (t === 'contact') {
       h.push({ type: 'out', text: 'jack@portfolio ~ $ cat contact.info' }, { type: 'out', text: '' },
-              { type: 'out', text: '  📧  jackfallasoficial@gmail.com' },
+              { type: 'out', text: '  📧  jack.a.fallas@gmail.com' },
               { type: 'out', text: '  🔗  github.com/Jcraxker' },
               { type: 'out', text: '  📍  Guatemala' },
-              { type: 'out', text: '  💼  Disponible para trabajo remoto' })
+              { type: 'out', text: '  💼  Disponible: presencial o remoto' })
     } else if (terminalCommands[t]) {
       terminalCommands[t].output.forEach(l => h.push({ type: l.includes('║') || l.includes('═') || l.includes('█') ? 'hl' : 'out', text: l }))
     } else if (t) {
@@ -103,9 +101,8 @@ const TerminalWindow = () => {
           {maximized ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed min-h-0">
+      <div ref={endRef} className="flex-1 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed min-h-0">
         {history.map((e, i) => <div key={i} className={`whitespace-pre-wrap ${cls[e.type] || cls.out}`}>{e.text}</div>)}
-        <div ref={endRef} />
       </div>
       <div className="flex items-center gap-2 px-4 py-3 border-t border-white/5 shrink-0">
         <span className="text-[#00d4ff] font-bold font-mono text-[13px] shrink-0">jack@portfolio ~ $</span>
@@ -114,7 +111,7 @@ const TerminalWindow = () => {
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && input.trim()) { run(input); setInput('') } }}
           className="flex-1 bg-transparent outline-none text-[#e2e8f0] font-mono text-[13px] caret-[#00d4ff] min-w-0"
-          autoFocus spellCheck={false} autoComplete="off"
+          spellCheck={false} autoComplete="off"
           aria-label="Entrada de comandos"
         />
         <span className="w-2 h-4 bg-[#00d4ff] animate-pulse shrink-0" aria-hidden="true" />
@@ -145,10 +142,16 @@ const ProjectCard = ({ p, i }) => {
           {p.tech.length > 5 && <span className="text-[10px] font-mono text-white/50">+{p.tech.length - 5}</span>}
         </div>
         <div className="flex items-center justify-between pt-3 border-t border-white/[0.04]">
-          <span className={`text-[10px] font-mono px-2.5 py-1 rounded-full ${p.status === 'Completado' ? 'text-emerald-400 bg-emerald-400/10' : 'text-amber-400 bg-amber-400/10'}`}>● {p.status}</span>
-          <a href={p.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-white/50 hover:text-[#00d4ff] transition-colors clickable" aria-label={`Código de ${p.title}`}>
-            <Github size={13} /> Código
-          </a>
+          <span className={`text-[10px] font-mono px-2.5 py-1 rounded-full ${['En producción', 'Completado'].includes(p.status) ? 'text-emerald-400 bg-emerald-400/10' : 'text-amber-400 bg-amber-400/10'}`}>● {p.status}</span>
+          {p.github ? (
+            <a href={p.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-white/60 hover:text-[#00d4ff] transition-colors clickable" aria-label={`${p.linkLabel || 'Código'} de ${p.title}`}>
+              {p.linkLabel ? <Download size={13} /> : <Github size={13} />} {p.linkLabel || 'Código'}
+            </a>
+          ) : (
+            <span className="flex items-center gap-1.5 text-xs text-white/50" title="Código disponible en entrevista">
+              <Lock size={12} /> Código privado
+            </span>
+          )}
         </div>
       </div>
     </article>
@@ -157,8 +160,8 @@ const ProjectCard = ({ p, i }) => {
 
 /* ─── SKILL CATEGORY CARD ─── */
 const SkillCategoryCard = ({ cat, items, ci }) => {
-  const Ic = { frontend: Layers, backend: Server, database: Database, automation: Bot, devops: Cloud }[cat]
-  const co = { frontend: '#00d4ff', backend: '#27c93f', database: '#ffbd2e', automation: '#f97316', devops: '#c084fc' }[cat]
+  const Ic = { 'en producción': Server, 'he usado': Layers, 'IA aplicada': Bot, 'seguridad y redes': ShieldCheck }[cat] || Code2
+  const co = { 'en producción': '#00d4ff', 'he usado': '#27c93f', 'IA aplicada': '#f97316', 'seguridad y redes': '#c084fc' }[cat] || '#00d4ff'
   const ref = useReveal()
   return (
     <div ref={ref} className="reveal bg-[#0d1117]/70 border border-white/[0.04] rounded-2xl p-7 md:p-8 hover:border-white/[0.08] transition-colors skill-card-hover" style={{ transitionDelay: `${ci * 0.1}s` }}>
@@ -166,7 +169,9 @@ const SkillCategoryCard = ({ cat, items, ci }) => {
         <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: `${co}12` }}><Ic size={14} style={{ color: co }} /></div>
         <h3 className="text-xs font-bold text-white/70 uppercase tracking-widest">{cat}</h3>
       </div>
-      <div className="space-y-3">{items.map((s, i) => <SkillBar key={s.name} s={s} i={i} />)}</div>
+      <div className="flex flex-wrap gap-2">{items.map((s) => (
+        <span key={s} className="text-[13px] text-[#e2e8f0] bg-white/[0.04] border border-white/[0.06] px-3 py-1.5 rounded-lg">{s}</span>
+      ))}</div>
     </div>
   )
 }
@@ -179,7 +184,7 @@ const ExperienceItem = ({ e, i }) => {
       <div className="absolute left-[13px] md:left-[21px] top-5 w-2.5 h-2.5 rounded-full border-2 border-[#00d4ff] bg-[#050d18] z-10" aria-hidden="true" />
       <div className="bg-[#0d1117]/70 border border-white/[0.04] rounded-2xl p-6 md:p-7 hover:border-white/[0.08] transition-colors">
         <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${e.type === 'education' ? 'text-purple-400 bg-purple-400/10' : e.type === 'experience' ? 'text-emerald-400 bg-emerald-400/10' : 'text-[#00d4ff] bg-[#00d4ff]/10'}`}>{e.type.toUpperCase()}</span>
+          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${e.type === 'education' ? 'text-purple-400 bg-purple-400/10' : e.type === 'experience' ? 'text-emerald-400 bg-emerald-400/10' : e.type === 'certification' ? 'text-amber-400 bg-amber-400/10' : 'text-[#00d4ff] bg-[#00d4ff]/10'}`}>{{ education: 'EDUCACIÓN', experience: 'EXPERIENCIA', certification: 'CERTIFICACIÓN', project: 'PROYECTO' }[e.type] || e.type.toUpperCase()}</span>
           <span className="text-[10px] font-mono text-white/50 flex items-center gap-1"><Calendar size={10} />{e.period}</span>
         </div>
         <h3 className="text-base font-bold text-white font-[Outfit] mb-1">{e.title}</h3>
@@ -189,23 +194,11 @@ const ExperienceItem = ({ e, i }) => {
     </article>
   )
 }
-const SkillBar = ({ s, i }) => (
-  <div style={{ animationDelay: `${i * 0.04}s` }}>
-    <div className="flex justify-between mb-1">
-      <span className="text-sm text-[#e2e8f0]">{s.name}</span>
-      <span className="text-xs font-mono text-[#00d4ff]/70">{s.level}%</span>
-    </div>
-    <div className="h-2 bg-white/[0.04] rounded-full overflow-hidden" role="progressbar" aria-valuenow={s.level} aria-valuemin={0} aria-valuemax={100} aria-label={`${s.name} ${s.level}%`}>
-      <div className="h-full rounded-full bg-gradient-to-r from-[#00d4ff] to-[#00ffff] skill-fill" style={{ width: `${s.level}%`, animationDelay: `${0.3 + i * 0.04}s` }} />
-    </div>
-  </div>
-)
-
 /* ─── SECTION HEADER ─── */
 const SectionHead = ({ icon: Icon, label, color, title, sub }) => {
   const ref = useReveal()
   return (
-    <div ref={ref} className="reveal mb-12 md:mb-14">
+    <div ref={ref} className="reveal mb-10 md:mb-12">
       <div className="flex items-center gap-2.5 mb-3">
         <Icon size={15} style={{ color }} />
         <span className="text-[11px] font-mono tracking-widest uppercase" style={{ color }}>{label}</span>
@@ -292,12 +285,12 @@ const Desktop = () => {
             </h1>
 
             <div className="text-lg sm:text-xl md:text-2xl font-mono text-[#00d4ff] mb-6 h-8 anim-fade-up delay-7">
-              <span className="typewriter-text">Full Stack Developer</span>
+              <span className="typewriter-text">Fullstack Developer</span>
             </div>
 
             <p className="text-[#9ca3af] text-base md:text-lg max-w-xl mx-auto mb-10 leading-relaxed anim-fade-up delay-9">
-              Empecé a programar por pereza — quería automatizar un trabajo repetitivo.
-              Hoy construyo apps completas e investigo vulnerabilidades en IA.
+              Construyo software que la gente usa: un dashboard en producción para una ONG,
+              un sistema de enfermería escolar y una app móvil con más de 450 pruebas automatizadas.
             </p>
 
             <div className="flex flex-wrap gap-4 justify-center anim-fade-up delay-11">
@@ -319,7 +312,7 @@ const Desktop = () => {
           </div>
         </section>
 
-        <section id="terminal" className="relative z-10 px-4 sm:px-6 lg:px-8 py-28 md:py-32 section-glow" style={{ scrollMarginTop: '40px', contentVisibility: 'auto' }}>
+        <section id="terminal" className="relative z-10 px-4 sm:px-6 lg:px-8 py-20 md:py-24 section-glow" style={{ scrollMarginTop: '40px', contentVisibility: 'auto' }}>
           <div className="max-w-5xl mx-auto">
             <SectionHead icon={Terminal} label="Interactive Shell" color="#27c93f" title="Terminal" sub="de Control" />
             <p className="text-[#9ca3af] text-sm mb-8 max-w-lg">
@@ -334,7 +327,7 @@ const Desktop = () => {
           </div>
         </section>
 
-        <section id="projects-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-28 md:py-32 section-glow" style={{ scrollMarginTop: '40px' }}>
+        <section id="projects-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-20 md:py-24 section-glow" style={{ scrollMarginTop: '40px' }}>
           <div className="max-w-6xl mx-auto">
             <SectionHead icon={FolderOpen} label="~/projects" color="#ffbd2e" title="Proyectos" sub="Destacados" />
             <div className="grid sm:grid-cols-2 gap-6 min-w-0">
@@ -343,7 +336,7 @@ const Desktop = () => {
           </div>
         </section>
 
-        <section id="skills-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-28 md:py-32 section-glow" style={{ scrollMarginTop: '40px' }}>
+        <section id="skills-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-20 md:py-24 section-glow" style={{ scrollMarginTop: '40px' }}>
           <div className="max-w-6xl mx-auto">
             <SectionHead icon={Code2} label="~/skills" color="#00d4ff" title="Habilidades" sub="Técnicas" />
             <div className="grid sm:grid-cols-2 gap-6">
@@ -354,7 +347,7 @@ const Desktop = () => {
           </div>
         </section>
 
-        <section id="experience-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-28 md:py-32 section-glow" style={{ scrollMarginTop: '40px', contentVisibility: 'auto' }}>
+        <section id="experience-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-20 md:py-24 section-glow" style={{ scrollMarginTop: '40px', contentVisibility: 'auto' }}>
           <div className="max-w-4xl mx-auto">
             <SectionHead icon={Briefcase} label="~/experience" color="#ff6b6b" title="Experiencia" sub="& Educación" />
             <div className="relative">
@@ -368,16 +361,16 @@ const Desktop = () => {
           </div>
         </section>
 
-        <section id="contact-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-28 md:py-32 pb-48 md:pb-32" style={{ scrollMarginTop: '40px', contentVisibility: 'auto' }}>
+        <section id="contact-section" className="relative z-10 px-4 sm:px-6 lg:px-8 py-20 md:py-24 pb-48 md:pb-32" style={{ scrollMarginTop: '40px', contentVisibility: 'auto' }}>
           <div className="max-w-5xl mx-auto">
             <SectionHead icon={Mail} label="~/contact" color="#c084fc" title="Contacto" sub="& Conectemos" />
             <div className="grid md:grid-cols-2 gap-8">
               <div className="bg-[#0d1117]/70 border border-white/[0.04] rounded-2xl p-7 space-y-5">
                 <h3 className="text-lg font-bold text-white font-[Outfit]">Información</h3>
                 {[
-                  { ic: Mail, lbl: 'Email', val: 'jackfallasoficial@gmail.com', href: 'mailto:jackfallasoficial@gmail.com' },
+                  { ic: Mail, lbl: 'Email', val: 'jack.a.fallas@gmail.com', href: 'mailto:jack.a.fallas@gmail.com' },
                   { ic: Github, lbl: 'GitHub', val: 'github.com/Jcraxker', href: 'https://github.com/Jcraxker' },
-                  { ic: MapPin, lbl: 'Ubicación', val: 'Guatemala', href: null },
+                  { ic: MapPin, lbl: 'Ubicación', val: 'Ciudad de Guatemala', href: null },
                 ].map((c, i) => (
                   <div key={i} className="flex items-center gap-4 group">
                     <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.04] flex items-center justify-center group-hover:bg-[#00d4ff]/10 transition-colors">
@@ -390,24 +383,29 @@ const Desktop = () => {
                   </div>
                 ))}
                 <div className="pt-4 border-t border-white/[0.04]">
-                  <p className="text-xs text-white/50 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Disponible para trabajo remoto</p>
+                  <p className="text-xs text-white/50 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Disponible: presencial o remoto</p>
                 </div>
               </div>
 
               <div className="bg-[#0d1117]/70 border border-white/[0.04] rounded-2xl p-7">
                 <h3 className="text-lg font-bold text-white font-[Outfit] mb-6">Enviar Mensaje</h3>
-                <form className="space-y-4" onSubmit={e => { e.preventDefault(); alert('¡Mensaje enviado! (Demo)') }}>
+                <form className="space-y-4" onSubmit={e => {
+                  e.preventDefault()
+                  const f = new FormData(e.currentTarget)
+                  const body = `${f.get('msg')}\n\n— ${f.get('name')} (${f.get('email')})`
+                  window.location.href = `mailto:jack.a.fallas@gmail.com?subject=${encodeURIComponent('Contacto desde el portafolio')}&body=${encodeURIComponent(body)}`
+                }}>
                   <div>
                     <label htmlFor="f-name" className="sr-only">Nombre</label>
-                    <input id="f-name" type="text" placeholder="Nombre" required className="w-full px-4 py-3.5 min-h-[48px] bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm font-mono placeholder-white/20 focus:outline-none focus:border-[#00d4ff]/30 focus:ring-1 focus:ring-[#00d4ff]/20 transition-all" />
+                    <input id="f-name" name="name" type="text" placeholder="Nombre" required className="w-full px-4 py-3.5 min-h-[48px] bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm font-mono placeholder-white/20 focus:outline-none focus:border-[#00d4ff]/30 focus:ring-1 focus:ring-[#00d4ff]/20 transition-all" />
                   </div>
                   <div>
                     <label htmlFor="f-email" className="sr-only">Email</label>
-                    <input id="f-email" type="email" placeholder="Email" required className="w-full px-4 py-3.5 min-h-[48px] bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm font-mono placeholder-white/20 focus:outline-none focus:border-[#00d4ff]/30 focus:ring-1 focus:ring-[#00d4ff]/20 transition-all" />
+                    <input id="f-email" name="email" type="email" placeholder="Email" required className="w-full px-4 py-3.5 min-h-[48px] bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm font-mono placeholder-white/20 focus:outline-none focus:border-[#00d4ff]/30 focus:ring-1 focus:ring-[#00d4ff]/20 transition-all" />
                   </div>
                   <div>
                     <label htmlFor="f-msg" className="sr-only">Mensaje</label>
-                    <textarea id="f-msg" placeholder="Mensaje..." rows={4} required className="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm font-mono placeholder-white/20 focus:outline-none focus:border-[#00d4ff]/30 focus:ring-1 focus:ring-[#00d4ff]/20 transition-all resize-none" />
+                    <textarea id="f-msg" name="msg" placeholder="Mensaje..." rows={4} required className="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm font-mono placeholder-white/20 focus:outline-none focus:border-[#00d4ff]/30 focus:ring-1 focus:ring-[#00d4ff]/20 transition-all resize-none" />
                   </div>
                   <button type="submit" className="w-full py-3.5 bg-gradient-to-r from-[#00d4ff] to-[#00ffff] text-[#050d18] font-bold rounded-xl text-sm font-[Outfit] hover:shadow-lg hover:shadow-[#00d4ff]/20 transition-all clickable active:scale-[0.98]">
                     Enviar Mensaje
@@ -419,7 +417,7 @@ const Desktop = () => {
         </section>
       </main>
 
-      <nav className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 hidden sm:block" aria-label="Navegación rápida">
+      <nav className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 hidden sm:block md:hidden" aria-label="Navegación rápida">
         <div className="flex items-end gap-1.5 px-3 py-2 bg-[#0a0e14]/80 backdrop-blur-2xl border border-white/[0.06] rounded-2xl shadow-2xl shadow-black/50">
           {nav.map(n => (
             <button key={n.id} onClick={() => go(n.id)} className="group dock-btn relative flex flex-col items-center gap-1 clickable" aria-label={n.label}>
